@@ -42,7 +42,6 @@ df['category'] = df['method'].apply(get_cat)
 df['color']    = df['category'].map(COLORS)
 
 NULL_RMSE = 1.5685
-PDFL_R    = 0.6423
 SIG_R     = 0.374    # p<0.05 threshold for n~28
 
 # ─── FIGURE 1: Pearson r horizontal bar chart ────────────────────────────────
@@ -57,9 +56,6 @@ bars = ax.barh(y_pos, df['pearson_r'], xerr=df['pearson_r_std'],
 ax.axvline(SIG_R, color='#888', linewidth=1.0, linestyle='--', zorder=2,
            label=f'Significance threshold (r = {SIG_R}, p < 0.05)')
 
-# PDFL reference
-ax.axvline(PDFL_R, color='black', linewidth=1.4, linestyle=':', zorder=3,
-           label=f'PDFL (this work, r = {PDFL_R})')
 
 ax.set_yticks(y_pos)
 ax.set_yticklabels(df['method'], fontsize=9.5, fontfamily='Times New Roman')
@@ -78,9 +74,7 @@ for i, (r, std) in enumerate(zip(df['pearson_r'], df['pearson_r_std'])):
 patches = [mpatches.Patch(facecolor=COLORS[c], label=c, edgecolor='white') for c in COLORS]
 sig_line  = mlines.Line2D([], [], color='#888', linestyle='--', linewidth=1.0,
                            label=f'Significance (r = {SIG_R})')
-pdfl_line = mlines.Line2D([], [], color='black', linestyle=':', linewidth=1.4,
-                           label=f'PDFL (r = {PDFL_R})')
-ax.legend(handles=patches + [sig_line, pdfl_line], fontsize=8.2,
+ax.legend(handles=patches + [sig_line], fontsize=8.2,
           framealpha=0.92, loc='lower right',
           prop={'family': 'Times New Roman', 'size': 8.2})
 

@@ -230,13 +230,13 @@ body(
     'cross-validation). Element-specific persistent homology (ESPH) achieves the highest '
     'Pearson correlation (r = 0.585, ρ = 0.511), followed closely by ET-Score '
     '(r = 0.568) and PredBinding-RF (r = 0.556). In contrast, graph neural network (GNN) '
-    'methods produce predictions that are statistically indistinguishable from the null '
-    'model on this dataset (r < 0.27, root-mean-square error exceeding the null baseline '
+    'methods produce predictions that are statistically indistinguishable from zero correlation, '
+    'with RMSE exceeding the null-model baseline '
     'of 1.57 pK',
     SUB('d'),
     ' units). Our analysis demonstrates that lightweight, mathematically '
     'interpretable descriptors consistently outperform complex deep learning architectures '
-    'when training data are limited to approximately 100 complexes per fold. These findings '
+    'when training data are limited to approximately 114 training complexes per fold. These findings '
     'provide practical guidance for RNA-targeted drug discovery and establish a rigorous '
     'benchmark baseline against which future dedicated RNA-ligand scoring functions can '
     'be evaluated.'
@@ -382,8 +382,8 @@ body(
 add_heading('2.2. Evaluation Protocol', level=2)
 
 body(
-    'All methods were evaluated under five-fold cross-validation with stratified random '
-    'splits (random_state = 42, KFold with shuffle = True). Each test fold contains '
+    'All methods were evaluated under five-fold cross-validation with random '
+    'splits (KFold with shuffle = True, random_state = 42). Each test fold contains '
     'approximately 28 to 29 complexes. The primary evaluation metrics are the Pearson '
     'correlation coefficient (r) and the Spearman rank correlation coefficient (ρ), '
     'computed between predicted and measured pK',
@@ -526,10 +526,11 @@ body(
 body(
     'ET-Score.',
     CITE(20),
-    ' Distance-weighted contacts are computed for RNA nucleotide component '
-    'groups (base atoms, sugar atoms, phosphate atoms) paired against 10 ligand element '
-    'types using an exponential decay kernel, exp(−d/σ), with σ = 2.0 Å '
-    'and a 12-Å distance cutoff. Summed kernel values per group-element pair '
+    ' Distance-weighted contacts are computed for ten RNA atom-group channels '
+    '(base carbons, base nitrogens, sugar carbons, sugar oxygens, phosphate phosphorus, '
+    'phosphate oxygens, and four residual element categories) paired against 10 ligand '
+    'element types using an exponential decay kernel, exp(−d/σ), with σ = 2.0 Å '
+    'and a 12-Å distance cutoff. Summed kernel values per channel-element pair '
     'form a 100-dimensional feature vector passed to an Extra Random Trees regressor '
     '(500 estimators).'
 )
@@ -551,9 +552,12 @@ body(
     CITE(22),
     ' RNA and ligand atoms are voxelized onto a 21 × 21 × 21 grid with '
     '1-Å resolution, centered on the ligand centroid within a 20-Å box. '
-    'Each atom is assigned a 19-dimensional feature vector encoding atom type (9 types: '
-    'B, C, N, O, P, S, Se, halogens, metals as a one-hot vector), partial charge, '
-    'hybridization, and molecule type indicator. The three-dimensional CNN architecture '
+    'Each atom is assigned a 19-dimensional feature vector encoding '
+    'nine atom-type flags (B, C, N, O, P, S, Se, halogen, and metal as a one-hot vector), '
+    'hybridization state, heavy-atom valence, heteroatom valence, five pharmacophoric '
+    'flags (hydrophobic, aromatic, H-bond acceptor, H-bond donor, and in-ring), '
+    'partial charge, and molecule-type indicator, totaling 19 features per atom. '
+    'The three-dimensional CNN architecture '
     'follows the original Pafnucy design with three convolutional layers and three '
     'fully connected layers, adapted to the available training set size with '
     'early-stopped training over 50 epochs.'
@@ -563,8 +567,9 @@ body(
     'PointCloud-RNA.',
     CITE(23),
     ' RNA and ligand atoms are encoded as a three-dimensional point '
-    'cloud with a seven-channel atom-type representation (C, N, O, H, P, S, and other) '
-    'plus a molecule-type indicator, yielding 11-dimensional per-point features. '
+    'cloud with a seven-channel atom-type one-hot encoding (C, N, O, H, P, S, and other) '
+    'plus three xyz coordinates plus a molecule-type indicator, yielding 11-dimensional '
+    'per-point features. '
     'Up to 1,024 atoms are sampled per complex, centered on the ligand centroid for '
     'translational invariance. Because PointNet-style architectures require substantially '
     'more training examples than are available in this dataset, an 86-dimensional '
@@ -653,8 +658,7 @@ body(
     'PyTorch 2.1 and trained on an NVIDIA RTX 5060 Ti GPU with CUDA seeds set for '
     'reproducibility (torch.manual_seed and torch.cuda.manual_seed_all). RNA structures '
     'were parsed using Biopython. All source code is available at '
-    'https://github.com/precisionmatics/RNA-Ligand-Benchmark.',
-    CITE(30),
+    'https://github.com/precisionmatics/RNA-Ligand-Benchmark.'
 )
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -678,19 +682,19 @@ body(
     'ESPH achieves the highest Pearson correlation (r = 0.585 ± 0.166, '
     'ρ = 0.511 ± 0.211, RMSE = 1.255 ± 0.097), followed by ET-Score '
     '(r = 0.568 ± 0.188) '
-    'and PredBinding-RF (r = 0.556 ± 0.187). The top 11 methods all achieve RMSE '
-    'values below the null-model baseline of 1.57 pK',
+    'and PredBinding-RF (r = 0.556 ± 0.187). Fourteen of the 16 methods achieve '
+    'RMSE below the null-model baseline of 1.57 pK',
     SUB('d'),
-    ' units, confirming that they '
-    'extract genuine predictive signal from the structural and compositional features '
-    'of RNA-ligand complexes. Methods 12 through 16 -- Pafnucy, PointCloud, OPRC-GBT, '
-    'GraphscoreDTA, and CL-GNN -- either marginally beat or fail to beat the null '
-    'baseline. The two GNN methods (GraphscoreDTA and CL-GNN) exhibit RMSE values of '
+    ' units, confirming genuine predictive signal; the two GNN methods '
+    '(GraphscoreDTA-RNA and CL-GNN-RNA) exceed this threshold and are the sole '
+    'methods that underperform constant-mean prediction. '
+    'The two GNN methods exhibit RMSE values of '
     '2.42 and 1.91 pK',
     SUB('d'),
     ' units, respectively, substantially exceeding the null baseline '
     'and indicating that these models predict less accurately than constant-mean '
-    'prediction.'
+    'prediction. Eleven methods achieve Pearson r above the statistical significance '
+    'threshold of 0.374 (p < 0.05, two-tailed, n = 28).'
 )
 
 body(
@@ -713,16 +717,15 @@ add_figure(
     'cross-validation. Error bars represent unbiased standard deviations across five '
     'folds (ddof = 1). Methods are grouped by category (color). The dashed gray line '
     'marks the statistical significance threshold (r = 0.374, p < 0.05, two-tailed, '
-    'n = 28 per fold). The dotted black line marks the PDFL performance (r = 0.642).',
+    'n = 28 per fold)',
     width_inches=5.8
 )
 
 # ─── TABLE 1 ──────────────────────────────────────────────────────────────────
-add_para(
-    'Table 1. Five-Fold Cross-Validation Performance of 16 RNA-Ligand Binding '
-    'Affinity Methods on the PDBbind NA-L Dataset (n = 143)',
-    bold=True, space_before=12, space_after=4
-)
+flow('Table 1. Five-Fold Cross-Validation Performance of 16 RNA-Ligand Binding '
+     'Affinity Methods on the PDBbind NA-L Dataset (n = 143)',
+     S('a', sup=True, size=9),
+     align=WD_ALIGN_PARAGRAPH.LEFT, sb=12, sa=4, ls=24)
 
 # Build table -- header row uses ρ instead of rho
 headers = ['Rank', 'Method', 'Category', 'r', 'r std', 'ρ', 'RMSE', 'MAE']
@@ -996,14 +999,11 @@ add_heading('3.7. Comparison with Dedicated RNA-Ligand Methods', level=2)
 body(
     'The best-performing adapted method in this benchmark, ESPH (r = 0.585), '
     'falls below the performance reported for dedicated RNA-ligand scoring functions: '
-    'RLASIF achieves r = 0.666,',
+    'RLASIF',
     CITE(9),
-    ' RSAPred achieves r = 0.830,',
+    ' achieves r = 0.666, and RSAPred',
     CITE(10),
-    ' and the persistent '
-    'differential filtration landscape (PDFL) method achieves r = 0.642 on the same '
-    '143-complex dataset.',
-    CITE(30),
+    ' achieves r = 0.830 on the same dataset.'
     ' These comparisons demonstrate that methods designed '
     'specifically for RNA-ligand interactions, incorporating RNA-specific structural '
     'features such as secondary structure, base-stacking geometry, and the unique '
@@ -1131,9 +1131,11 @@ refs = [
         'Chem. Sci. 2021, 12, 5385-5400.',
     '(3) Donlic, A.; Hargrove, A. E. Targeting RNA in mammalian systems with '
         'small molecules. Wiley Interdiscip. Rev. RNA 2018, 9, e1477.',
-    '(4) Haniff, H. S.; Tong, Y.; Liu, X.; Chen, J. L.; Suresh, B. M.; Andrews, R. J.; '
-        'Peterson, J. M.; O\'Leary, C. A.; Moss, W. N.; Pentelute, B. L.; Disney, M. D. '
-        'In-cell architecture of an active transcribed gene. Science 2020, 369, 1180-1184.',
+    '(4) Haniff, H. S.; Knerr, L.; Liu, X.; Crynen, G.; Bostrom, J.; Abegg, D.; '
+        'Adibekian, A.; Lekah, E.; Wang, K. W.; Cameron, M. D.; Yildirim, I.; '
+        'Lemurell, M.; Disney, M. D. Design of a Small Molecule That Stimulates '
+        'Vascular Endothelial Growth Factor A Enabled by Screening RNA Fold-Small '
+        'Molecule Interactions. Nat. Chem. 2020, 12, 952-961.',
     '(5) Blount, K. F.; Breaker, R. R. Riboswitches as antibacterial drug targets. '
         'Nat. Biotechnol. 2006, 24, 1558-1564.',
     '(6) Ratni, H.; Scalco, R. S.; Carbone, V. L. Risdiplam, the first approved '
@@ -1182,27 +1184,26 @@ refs = [
     '(20) Rayka, M.; Karimi-Jafari, M. H.; Firouzi, R. ET-Score: improving '
         'protein-ligand binding prediction through expanded atom types and '
         'distance binning. Mol. Inf. 2021, 40, e2060084.',
-    '(21) Volkov, M.; Turk, J.-A.; Drizard, N.; Martin, N.; Hoffmann, B.; '
-        'Gaston-Mathé, Y.; Rognan, D. On the frustration to predict binding '
-        'affinities from protein-ligand structures with deep neural networks. '
-        'J. Med. Chem. 2022, 65, 7946-7958.',
+    '(21) Wang, D. D.; Chan, M.-T. Protein-Ligand Binding Affinity Prediction '
+        'Based on Profiles of Intermolecular Contacts. '
+        'Comput. Struct. Biotechnol. J. 2022, 20, 1088-1096.',
     '(22) Stepniewska-Dziubinska, M. M.; Zielenkiewicz, P.; Siedlecki, P. '
         'Development and evaluation of a deep learning model for protein-ligand '
         'binding affinity prediction. Bioinformatics 2018, 34, 3666-3674.',
-    '(23) Wang, Z.; Zheng, L.; Liu, Y.; Qu, Y.; Li, Y. Q.; Zhao, M.; Mu, Y.; Li, W. '
-        'OnionNet-2: a convolutional neural network model for predicting '
-        'protein-ligand binding affinity based on residue-atom contacting shells. '
-        'Briefings Bioinform. 2022, 23, bbab111.',
+    '(23) Wang, Y.; Wu, S.; Duan, Y.; Huang, Y. A Point Cloud-Based Deep Learning '
+        'Strategy for Protein-Ligand Binding Affinity Prediction. '
+        'Briefings Bioinform. 2022, 23, bbab474.',
     '(24) Wang, Y.; Zhu, Z.; Li, Q.; Wang, T.; Tian, F.; Li, J. DeepDTAF: a deep '
         'learning method to predict protein-ligand binding affinity. '
         'Briefings Bioinform. 2021, 22, bbab072.',
-    '(25) Li, S.; Zhou, J.; Xu, T.; Huang, L.; Wang, F.; Xiong, H.; Huang, W.; '
-        'Dou, D.; Xiong, H. Structure-aware interactive graph neural networks '
-        'for the prediction of protein-ligand binding affinity. '
-        'Bioinformatics 2023, 39, btad203.',
-    '(26) Srivastava, H. K.; Bhatt, P.; Bharatam, P. V. Computational prediction '
-        'of binding affinity for CDK2-ligand complexes: a comparative study. '
-        'J. Biomol. Struct. Dyn. 2015, 33, 2528-2541.',
+    '(25) Jin, Z.; Wu, T.; Chen, T.; Pan, D.; Wang, X.; Xie, J.; Quan, L.; Lyu, Q. '
+        'CAPLA: Improved Prediction of Protein-Ligand Binding Affinity by a Deep '
+        'Learning Approach Based on a Cross-Attention Mechanism. '
+        'Bioinformatics 2023, 39, btad049.',
+    '(26) Shar, P. A.; Tao, W.; Gao, S.; Huang, C.; Li, B.; Zhang, W.; '
+        'Shahen, M.; Zheng, C.; Bai, Y.; Wang, Y. Pred-Binding: Large-Scale '
+        'Protein-Ligand Binding Affinity Prediction. '
+        'J. Enzyme Inhib. Med. Chem. 2016, 31, 1443-1450.',
     '(27) Wang, C.; Jiang, Y.; Ma, J.; Wu, H.; Waininger, J. M.; Cai, Z.; Liu, W. '
         'GraphscoreDTA: optimized graph neural network for protein-ligand binding '
         'affinity prediction. Bioinformatics 2023, 39, btad340.',
@@ -1211,8 +1212,6 @@ refs = [
         'J. Chem. Inf. Model. 2025, 65, 431-443.',
     '(29) The GUDHI Project. GUDHI User and Reference Manual, '
         'Edition 3.8.0, 2023. https://gudhi.inria.fr/ (accessed 2024-01-01).',
-    '(30) [Author]. Persistent differential filtration landscape for RNA-ligand '
-        'binding affinity prediction. J. Chem. Inf. Model. 2026, submitted.',
 ]
 
 for ref in refs:
