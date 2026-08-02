@@ -14,15 +14,15 @@ Benchmark of 16 protein-ligand binding affinity methods (15 scripts; PredBinding
 | 2 | PredBinding-RF | Sequence-Based | 0.556 |
 | 3 | ET-Score-RNA | Contact/Distance | 0.552 |
 | 4 | IMCP-SF | Contact/Distance | 0.548 |
-| 5 | CAPLA-RNA | Sequence-Based | 0.505 |
-| 6 | PredBinding-SVM | Sequence-Based | 0.498 |
-| 7 | DeepDTAF-RNA | Sequence-Based | 0.450 |
-| 8 | EISA-Score-RNA | Topology/Math | 0.446 |
-| 9 | OPRC-GBT | Topology/Math | 0.427 |
+| 5 | PredBinding-SVM | Sequence-Based | 0.498 |
+| 6 | EISA-Score-RNA | Topology/Math | 0.446 |
+| 7 | OPRC-GBT | Topology/Math | 0.427 |
+| 8 | CAPLA-RNA | Sequence-Based | 0.385 |
+| 9 | DeepDTAF-RNA | Sequence-Based | 0.379 |
 | 10 | PerSpect-ML | Topology/Math | 0.322 |
 | 11 | OnionNet-RNA | Contact/Distance | 0.317 |
-| 12 | GraphscoreDTA-RNA | GNN | 0.267 |
-| 13 | PPS-ML | Topology/Math | 0.248 |
+| 12 | PPS-ML | Topology/Math | 0.248 |
+| 13 | GraphscoreDTA-RNA | GNN | 0.136 |
 | 14 | Pafnucy-RNA | 3D Structure-DL | 0.110 |
 | 15 | CL-GNN-RNA | GNN | 0.071 |
 | 16 | PointCloud-RNA | 3D Structure-DL | -0.047 |
@@ -48,9 +48,7 @@ method13_graphscore.py    Graph neural network (GraphscoreDTA)
 method14_clgnn.py         Contrastive GNN (CL-GNN)
 method15_predbinding.py   Sequence + 2D ligand descriptors (PredBinding)
 utils.py                  Cross-validation, preprocessing, result saving
-plot_results.py           Generate comparison figures
 results/all_results.csv   Final benchmark results (all 16 methods)
-manuscript/               Manuscript build scripts (python-docx)
 ```
 
 ## Key Methodological Notes
