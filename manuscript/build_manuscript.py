@@ -652,7 +652,8 @@ body(
     ' Deep learning models were implemented in '
     'PyTorch 2.1 and trained on an NVIDIA RTX 5060 Ti GPU with CUDA seeds set for '
     'reproducibility (torch.manual_seed and torch.cuda.manual_seed_all). RNA structures '
-    'were parsed using Biopython. All source code is available at [GitHub URL].',
+    'were parsed using Biopython. All source code is available at '
+    'https://github.com/precisionmatics/RNA-Ligand-Benchmark.',
     CITE(30),
 )
 
@@ -1080,6 +1081,39 @@ body(
     'competitive performance. Until then, our benchmark provides a principled evaluation '
     'framework and a set of strong baselines against which future dedicated RNA-ligand '
     'affinity predictors can be objectively compared.'
+)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DATA AVAILABILITY
+# ══════════════════════════════════════════════════════════════════════════════
+add_heading('DATA AVAILABILITY', level=1)
+
+body(
+    'Three-dimensional structures and binding affinity data for the 143 RNA-ligand '
+    'complexes used in this study were obtained from the PDBbind v2020 database '
+    '(http://www.pdbbind.org.cn), which is freely available for academic use. '
+    'Individual crystal structures are publicly accessible via the Protein Data Bank '
+    '(https://www.rcsb.org). The processed benchmark results (five-fold cross-validation '
+    'scores for all 16 methods) are provided as a CSV file in the code repository at '
+    'https://github.com/precisionmatics/RNA-Ligand-Benchmark.'
+)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# CODE AVAILABILITY
+# ══════════════════════════════════════════════════════════════════════════════
+add_heading('CODE AVAILABILITY', level=1)
+
+body(
+    'All Python scripts implementing the 16 adapted binding affinity methods, the '
+    'cross-validation utility functions, the results plotting code, and the manuscript '
+    'figure generation scripts are publicly available at '
+    'https://github.com/precisionmatics/RNA-Ligand-Benchmark. '
+    'The repository includes method-level scripts (method01_esph.py through '
+    'method15_predbinding.py), a shared utility module (utils.py) implementing '
+    'the cross-validation protocol with within-fold preprocessing, and the full '
+    'benchmark results table (results/all_results.csv). '
+    'All scripts are written in Python 3.10 and have been tested on Ubuntu 22.04 '
+    'with an NVIDIA RTX 5060 Ti GPU.'
 )
 
 # ══════════════════════════════════════════════════════════════════════════════
