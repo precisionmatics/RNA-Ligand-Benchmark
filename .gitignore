@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+features/
+models/
+scripts/
+results/comparison_figure.png
+results/Figure1.png
+results/Figure2.png
+manuscript/comparison_manuscript.docx
+manuscript/Figure1.png
+manuscript/Figure2.png
+*.npy
+*.pt
+*.pkl
+*.log
+.DS_Store
