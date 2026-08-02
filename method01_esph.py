@@ -1,9 +1,29 @@
 """
 Method 01: ESPH — Element-Specific Persistent Homology
-Adapted from Cang & Wei (2018) for RNA-ligand binding affinity prediction.
-RNA elements: {C, N, O, P}  |  Ligand elements: {C, N, O, S, F, Cl, Br, I, P}
-36 element pairs → Rips persistence → barcode statistics
-Model: Gradient Boosting Trees
+Adapted from Cang & Wei, Int. J. Numer. Meth. Biomed. Eng. 2018 (doi:10.1002/cnm.2914)
+for RNA-ligand binding affinity prediction.
+
+Original paper (protein-ligand):
+  - Element-specific Rips persistent homology on bipartite atom sets
+  - Protein elements: {C, N, O, S} (H excluded; S rare); Ligand: {C, N, O, S, F, Cl, Br, I, P}
+    → 4 × 9 = 36 element pairs (same as OPRC; confirmed in multiple Wei-lab papers)
+  - Filtration: Rips complex with increasing edge length; paper finds hydrophobic
+    interactions extend ~40 Å but the filtration max for feature extraction is not
+    explicitly stated in publicly accessible text. We use MAX_EDGE_LEN=15 Å as a
+    conservative choice that captures van der Waals (2–5 Å), H-bond (2–3.5 Å),
+    electrostatic (5–12 Å), and hydrophobic (>5 Å) regimes.
+  - Barcode statistics: the paper uses binned barcode representation; we compute
+    6 summary statistics (sum, mean, max, min, std, count) for Betti-0 and Betti-1
+    per element pair → 36 × 2 × 6 = 432D
+  - Model: Gradient Boosting Trees (confirmed in paper abstract)
+
+RNA adaptation:
+  - Protein {C,N,O,S} → RNA {C,N,O,P} (phosphate backbone replaces sulfur)
+  - Same 9 ligand elements: {C,N,O,S,F,Cl,Br,I,P}
+  - 36 pairs maintained
+
+Note: No public code exists for ESPH. This is a faithful reimplementation.
+MAX_ATOMS=2000 cap is a computational approximation not in the original.
 """
 import numpy as np
 import pandas as pd

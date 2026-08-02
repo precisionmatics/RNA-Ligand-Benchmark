@@ -1,11 +1,15 @@
 """
 Method 02: IMCP-SF — Intermolecular Contact Profile Scoring Function
-Adapted from 2022 paper for RNA-ligand binding affinity prediction.
-Features: For each of 36 RNA–ligand element pairs × 4 distance thresholds (4,6,8,12 Å):
-  - count of contacts within threshold
-  - average distance of contacts
-= 36 × 4 × 2 = 288D feature vector
-Model: Random Forest
+Adapted from Cai et al., Comput. Struct. Biotechnol. J. 2022 for RNA-ligand affinity.
+Paper (PMC8902473): "profiles of intermolecular contacts (IMCPs) as descriptors."
+  - 36 RNA–ligand element pairs: 4 RNA elements {C,N,O,S} × 9 ligand {C,N,O,F,P,S,Cl,Br,I}
+  - For each pair: count of contacts + average distance within a cutoff
+  - Paper explores cutoffs 4.5, 6, 8, 10, 12, 15, 18, 21, 24, 27, 30, 30.5 Å
+    and selects 18 Å as the optimal single-cutoff model.
+  - Our adaptation: 36 × 1 × 2 = 72D (count + avg_dist at 18 Å cutoff)
+  - Previous incorrect implementation used [4,6,8,12] multi-cutoff (288D);
+    corrected to match paper's single optimal cutoff of 18 Å.
+Model: Random Forest (300–700 trees in paper; we use 500)
 """
 import numpy as np
 import pandas as pd
@@ -19,27 +23,29 @@ from utils import (load_dataset, parse_rna_atoms, parse_ligand_atoms,
 
 FEAT_DIR   = Path("/home/stalin/Desktop/PDFL-RNA/RNA_comparison/features")
 FEAT_FILE  = FEAT_DIR / "imcp_features.npy"
-CUTOFFS    = [4.0, 6.0, 8.0, 12.0]   # multi-threshold per original IMCP-SF
+CUTOFF = 18.0   # Å — paper's optimal single-cutoff (explored 4.5–30.5 Å, selected 18)
 
 
 def compute_imcp_features(rna_coords, lig_coords):
-    """288D: count + avg_distance for each of 36 element pairs × 4 distance thresholds."""
+    """72D: count + avg_distance for each of 36 element pairs at the 18 Å cutoff.
+    Paper: "count n_x-y and average distance d_x-y of intermolecular contacts."
+    The optimal distance threshold of 18 Å is used (paper Table S1 analysis).
+    """
     feat = []
     for (r_elem, l_elem) in ELEMENT_PAIRS:
         rna_pts = rna_coords.get(r_elem, np.zeros((0, 3)))
         lig_pts = lig_coords.get(l_elem, np.zeros((0, 3)))
         if len(rna_pts) == 0 or len(lig_pts) == 0:
-            feat.extend([0.0, 0.0] * len(CUTOFFS))
+            feat.extend([0.0, 0.0])
             continue
         # pairwise distances
         diff  = rna_pts[:, None, :] - lig_pts[None, :, :]
         dists = np.sqrt((diff ** 2).sum(-1)).ravel()
-        for cutoff in CUTOFFS:
-            mask  = dists < cutoff
-            count = mask.sum()
-            avg_d = dists[mask].mean() if count > 0 else 0.0
-            feat.append(float(count))
-            feat.append(float(avg_d))
+        mask  = dists < CUTOFF
+        count = mask.sum()
+        avg_d = dists[mask].mean() if count > 0 else 0.0
+        feat.append(float(count))
+        feat.append(float(avg_d))
     return np.array(feat)
 
 
@@ -57,7 +63,7 @@ def main():
         print("Loading cached IMCP features...")
         X = np.load(FEAT_FILE)
     else:
-        print("Computing IMCP features...")
+        print("Computing IMCP features (72D: 36 pairs × 18Å cutoff × count+avg_dist)...")
         rows = [df.iloc[i] for i in range(len(df))]
         feats = Parallel(n_jobs=10, verbose=2)(delayed(process_row)(r) for r in rows)
         X = np.array(feats)

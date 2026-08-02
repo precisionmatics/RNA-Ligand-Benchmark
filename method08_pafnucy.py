@@ -3,6 +3,8 @@ Method 08: Pafnucy — 3D CNN for binding affinity prediction (adapted for RNA-l
 Adapted from Stepniewska-Dziubinska et al., Bioinformatics 2018.
 Features: 20Å cubic voxel grid (21×21×21), 19 per-atom features
           Shared RNA/ligand atom vocabulary; +1 for RNA, -1 for ligand
+          Fix (1): Gasteiger partial charges computed and normalised by training-fold std.
+          Fix (2): Random 24-rotation octahedral augmentation applied each training epoch.
 Model: 3D-CNN (3 conv layers + 3 dense layers); PyTorch
        With strong regularization for small dataset (n=143)
 """
@@ -16,6 +18,7 @@ from torch.utils.data import DataLoader, TensorDataset
 from sklearn.model_selection import KFold
 from sklearn.metrics import mean_squared_error
 from scipy.stats import pearsonr, spearmanr
+from scipy.ndimage import rotate as ndimage_rotate
 from joblib import Parallel, delayed
 from Bio.PDB import PDBParser
 from rdkit import Chem
@@ -37,6 +40,64 @@ N_CHANNELS = 19
 ATOM_TYPES = ['B', 'C', 'N', 'O', 'P', 'S', 'SE', 'HAL', 'MET']
 HALOGENS   = {'F', 'CL', 'BR', 'I', 'AT'}
 METALS     = {'FE', 'ZN', 'CA', 'MG', 'MN', 'CO', 'NI', 'CU', 'K', 'NA'}
+
+# -----------------------------------------------------------------------
+# 24 octahedral rotation matrices (all combinations of 90° rotations
+# around x, y, z that form the chiral octahedral symmetry group).
+# Each entry is a 3×3 integer matrix; applied to 3D coords as R @ v.
+# -----------------------------------------------------------------------
+def _make_24_rotations():
+    def Rx(k):  # rotate 90°*k around x
+        c, s = [1, 0, -1, 0][k % 4], [0, 1, 0, -1][k % 4]
+        return np.array([[1, 0, 0], [0, c, -s], [0, s, c]], dtype=np.float32)
+    def Ry(k):
+        c, s = [1, 0, -1, 0][k % 4], [0, 1, 0, -1][k % 4]
+        return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]], dtype=np.float32)
+    def Rz(k):
+        c, s = [1, 0, -1, 0][k % 4], [0, 1, 0, -1][k % 4]
+        return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]], dtype=np.float32)
+
+    seen = set()
+    mats = []
+    for ax in range(4):
+        for ay in range(4):
+            for az in range(4):
+                R = Rz(az) @ Ry(ay) @ Rx(ax)
+                # keep only proper rotations (det ≈ +1)
+                if abs(np.linalg.det(R) - 1.0) > 0.01:
+                    continue
+                key = tuple(np.round(R.flatten(), 1))
+                if key not in seen:
+                    seen.add(key)
+                    mats.append(R)
+    # There are exactly 24 proper rotations in the octahedral group
+    assert len(mats) == 24, f"Expected 24 rotations, got {len(mats)}"
+    return mats
+
+ROTATIONS_24 = _make_24_rotations()
+
+
+def apply_rotation_to_grid(grid, R):
+    """
+    Apply a 3×3 rotation matrix R to a voxel grid of shape (N, N, N, C).
+    We rotate each channel's 3D volume using affine mapping via scipy.ndimage.
+    The rotation is about the grid centre.
+    """
+    n = grid.shape[0]
+    # scipy.ndimage.rotate works on 3-D arrays; we loop over channels.
+    rotated = np.zeros_like(grid)
+    # Determine scipy-style rotation angles from matrix — instead use
+    # affine_transform for exact 90° rotations to avoid interpolation blurring.
+    from scipy.ndimage import affine_transform
+    centre = np.array([n / 2.0, n / 2.0, n / 2.0])
+    offset = centre - R @ centre   # offset so rotation is about grid centre
+    for c in range(grid.shape[-1]):
+        rotated[..., c] = affine_transform(
+            grid[..., c], R.T,  # scipy uses pull convention: R.T maps output→input
+            offset=offset,
+            order=1, mode='constant', cval=0.0
+        )
+    return rotated
 
 
 def get_atom_type_idx(sym):
@@ -74,7 +135,7 @@ def atom_features_19(atom_sym, hybridization=2, heavy_val=1, het_val=0,
     feat[14] = float(is_acceptor)
     feat[15] = float(is_donor)
     feat[16] = float(in_ring)
-    # bit 17: partial charge
+    # bit 17: partial charge (stored raw; normalised later per training fold)
     feat[17] = float(partial_charge)
     # bit 18: mol type (+1 RNA, -1 ligand)
     feat[18] = float(mol_type)
@@ -97,14 +158,15 @@ def voxelize_atoms(atom_list, center, box=BOX_SIZE, res=RESOLUTION):
 
 
 def parse_complex_voxel(rna_pdb, lig_mol2, lig_sdf):
-    """Parse RNA+ligand into 3D voxel grid."""
+    """Parse RNA+ligand into 3D voxel grid with Gasteiger partial charges."""
     parser = PDBParser(QUIET=True)
     struct  = parser.get_structure('rna', rna_pdb)
     rna_atom_list = []
     for atom in struct.get_atoms():
         sym = (atom.element or atom.name[0]).strip().upper()
         coord = atom.get_coord()
-        feat = atom_features_19(sym, mol_type=1.0)
+        # RNA atoms: partial charge kept 0 (no easy way to compute for PDB backbone)
+        feat = atom_features_19(sym, mol_type=1.0, partial_charge=0.0)
         rna_atom_list.append((coord, feat))
 
     mol = None
@@ -118,6 +180,13 @@ def parse_complex_voxel(rna_pdb, lig_mol2, lig_sdf):
 
     lig_atom_list = []
     if mol is not None:
+        # FIX (1): compute Gasteiger partial charges
+        try:
+            Chem.SanitizeMol(mol, catchErrors=True)
+            rdPartialCharges.ComputeGasteigerCharges(mol)
+        except Exception:
+            pass
+
         try:
             conf = mol.GetConformer()
             for atom in mol.GetAtoms():
@@ -125,9 +194,17 @@ def parse_complex_voxel(rna_pdb, lig_mol2, lig_sdf):
                 coord = np.array([conf.GetAtomPosition(atom.GetIdx()).x,
                                    conf.GetAtomPosition(atom.GetIdx()).y,
                                    conf.GetAtomPosition(atom.GetIdx()).z])
+                # Read computed Gasteiger charge (raw; normalised per-fold later)
+                try:
+                    charge = float(atom.GetDoubleProp('_GasteigerCharge'))
+                    if not np.isfinite(charge):
+                        charge = 0.0
+                except Exception:
+                    charge = 0.0
                 feat  = atom_features_19(sym,
                             is_aromatic=atom.GetIsAromatic(),
                             in_ring=atom.IsInRing(),
+                            partial_charge=charge,
                             mol_type=-1.0)
                 lig_atom_list.append((coord, feat))
         except Exception:
@@ -174,26 +251,54 @@ class Pafnucy3D(nn.Module):
 
 
 def train_fold(X_tr, y_tr, X_te, y_te, n_epochs=50, lr=1e-4, batch=16, seed=42):
+    """
+    Train one CV fold with:
+      FIX (1): Normalise channel-17 (partial charge) by training-set std.
+      FIX (2): Each training epoch applies one randomly-chosen octahedral rotation
+               to each sample in the mini-batch before feeding to the network.
+    """
+    rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
-    # X: (N, 21, 21, 21, 19) → (N, 19, 21, 21, 21)
-    Xtr = torch.FloatTensor(X_tr).permute(0, 4, 1, 2, 3).to(DEVICE)
-    ytr = torch.FloatTensor(y_tr).to(DEVICE)
+
+    # FIX (1): Normalise partial charges by training-set std (channel 17)
+    charge_vals = X_tr[..., 17].ravel()
+    charge_std  = float(np.std(charge_vals, ddof=1))
+    if charge_std < 1e-8:
+        charge_std = 1.0
+
+    X_tr = X_tr.copy()
+    X_te = X_te.copy()
+    X_tr[..., 17] /= charge_std
+    X_te[..., 17] /= charge_std
+
+    # X: (N, 21, 21, 21, 19) → (N, 19, 21, 21, 21) for PyTorch
+    # We keep numpy for augmentation; convert batches on the fly.
     Xte = torch.FloatTensor(X_te).permute(0, 4, 1, 2, 3).to(DEVICE)
+    ytr_t = torch.FloatTensor(y_tr).to(DEVICE)
 
-    ds  = TensorDataset(Xtr, ytr)
-    dl  = DataLoader(ds, batch_size=batch, shuffle=True)
-
+    N_tr = len(X_tr)
     model = Pafnucy3D().to(DEVICE)
     opt   = optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4)
     loss_fn = nn.MSELoss()
 
-    best_model_state = None
-    best_val_loss = float('inf')
-
     for epoch in range(n_epochs):
         model.train()
-        for xb, yb in dl:
+        # FIX (2): pick one random rotation for this epoch
+        rot_idx = int(rng.integers(0, 24))
+        R = ROTATIONS_24[rot_idx]
+
+        perm = rng.permutation(N_tr)
+        for start in range(0, N_tr, batch):
+            idxs = perm[start:start + batch]
+            # Augment batch: rotate each grid in numpy, then stack
+            batch_grids = []
+            for i in idxs:
+                g = apply_rotation_to_grid(X_tr[i], R)  # (21,21,21,19)
+                batch_grids.append(g)
+            xb = torch.FloatTensor(np.array(batch_grids)).permute(0, 4, 1, 2, 3).to(DEVICE)
+            yb = ytr_t[torch.from_numpy(idxs).long()]
+
             opt.zero_grad()
             pred = model(xb)
             loss = loss_fn(pred, yb)
@@ -214,6 +319,7 @@ def main():
         print("Loading cached voxels...")
         X = np.load(FEAT_FILE)
     else:
+        FEAT_DIR.mkdir(parents=True, exist_ok=True)
         print("Computing 3D voxels (parallel)...")
         rows = [df.iloc[i] for i in range(len(df))]
         grids = Parallel(n_jobs=8, verbose=5)(delayed(process_row)(r) for r in rows)
@@ -234,12 +340,13 @@ def main():
         rmse  = np.sqrt(mean_squared_error(y[te], pred))
         mae   = np.mean(np.abs(y[te] - pred))
         prs.append(pr); srs.append(sr); rmses.append(rmse); maes.append(mae)
+        print(f"    r={pr:.3f}  RMSE={rmse:.3f}")
 
     metrics = {
-        'pearson_r': np.mean(prs), 'pearson_r_std': np.std(prs),
-        'spearman_r': np.mean(srs), 'spearman_r_std': np.std(srs),
-        'rmse': np.mean(rmses), 'rmse_std': np.std(rmses),
-        'mae': np.mean(maes), 'mae_std': np.std(maes),
+        'pearson_r':      np.mean(prs),         'pearson_r_std':  np.std(prs, ddof=1),
+        'spearman_r':     np.mean(srs),          'spearman_r_std': np.std(srs, ddof=1),
+        'rmse':           np.mean(rmses),        'rmse_std':       np.std(rmses, ddof=1),
+        'mae':            np.mean(maes),         'mae_std':        np.std(maes, ddof=1),
     }
     save_results('Pafnucy-RNA', metrics, feature_dim=X.shape[1:])
 

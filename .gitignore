@@ -3,6 +3,8 @@ __pycache__/
 *.pyo
 features/
 models/
+original_code/
+logs/
 scripts/
 results/comparison_figure.png
 results/Figure1.png
@@ -15,3 +17,4 @@ manuscript/Figure2.png
 *.pkl
 *.log
 .DS_Store
+*.docx
