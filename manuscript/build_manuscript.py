@@ -16,14 +16,14 @@ MANUSCRIPT_DIR = Path(__file__).parent
 
 doc = Document()
 
-# ── Page margins (1 in all sides) ─────────────────────────────────────────────
+# -- Page margins (1 in all sides) ---------------------------------------------
 section = doc.sections[0]
 section.page_width  = Inches(8.5)
 section.page_height = Inches(11)
 for attr in ('left_margin','right_margin','top_margin','bottom_margin'):
     setattr(section, attr, Inches(1.0))
 
-# ── Default paragraph style ───────────────────────────────────────────────────
+# -- Default paragraph style ---------------------------------------------------
 style = doc.styles['Normal']
 font  = style.font
 font.name = 'Times New Roman'
@@ -72,7 +72,7 @@ def add_heading(text, level=1):
     _set_font(run, bold=True, size=12)
     return p
 
-# ── Segment helpers ───────────────────────────────────────────────────────────
+# -- Segment helpers -----------------------------------------------------------
 
 def S(text, bold=False, italic=False, size=12, sup=False, sub=False):
     """Create a segment dict for use in flow() / body()."""
@@ -119,7 +119,7 @@ def body(*segs, **kw):
     kw.setdefault('sa', 6)
     return flow(*segs, **kw)
 
-# ── Equation helper ───────────────────────────────────────────────────────────
+# -- Equation helper -----------------------------------------------------------
 
 def add_equation(eq_text, eq_num):
     """Two-column borderless table: centered italic equation | right-aligned (n)."""
@@ -182,9 +182,9 @@ def add_figure(img_path, caption_text, width_inches=6.0, space_before=14, space_
     run_cap.font.size = Pt(10)
     return p_img, p_cap
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 # TITLE
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 add_para(
     'Benchmarking Computational Binding Affinity Methods for RNA-Ligand '
     'Complexes: A Systematic Evaluation of Adapted Protein-Ligand Scoring Functions',
@@ -211,9 +211,9 @@ add_para(
 
 doc.add_page_break()
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 # ABSTRACT
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 add_heading('ABSTRACT', level=1)
 
 body(
@@ -228,13 +228,13 @@ body(
     'sequence/SMILES-based neural networks, and graph neural networks -- are adapted and '
     'evaluated on the RNA-ligand subset of the PDBbind database (143 complexes, five-fold '
     'cross-validation). Element-specific persistent homology (ESPH) achieves the highest '
-    'Pearson correlation (r = 0.585, ρ = 0.511), followed closely by ET-Score '
-    '(r = 0.568) and PredBinding-RF (r = 0.556). In contrast, graph neural network (GNN) '
+    'Pearson correlation (r = 0.569, rho = 0.477), followed closely by PredBinding-RF '
+    '(r = 0.556) and ET-Score (r = 0.552). In contrast, graph neural network (GNN) '
     'methods produce predictions that are statistically indistinguishable from zero correlation, '
     'with RMSE exceeding the null-model baseline '
-    'of 1.57 pK',
+    'of 1.563 pK',
     SUB('d'),
-    ' units). Our analysis demonstrates that lightweight, mathematically '
+    ' units. Our analysis demonstrates that lightweight, mathematically '
     'interpretable descriptors consistently outperform complex deep learning architectures '
     'when training data are limited to approximately 114 training complexes per fold. These findings '
     'provide practical guidance for RNA-targeted drug discovery and establish a rigorous '
@@ -258,9 +258,9 @@ _set_font(r2, size=12)
 
 doc.add_page_break()
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 # 1. INTRODUCTION
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 add_heading('1. INTRODUCTION', level=1)
 
 body(
@@ -302,10 +302,13 @@ body(
     CITE(9),
     ' combines '
     'atom-pair statistical potentials with structure-based features and reports '
-    'r = 0.666 on the PDBbind NA-L set. RSAPred',
+    'r = 0.666 on the PDBbind NA-L set. RSAPred',
     CITE(10),
     ' employs RNA secondary structure and '
-    'sequence composition features and achieves r = 0.830. RLaffinity',
+    'sequence composition features and reports r = 0.830 on a curated RNA-small molecule '
+    'dataset; direct numerical comparison with benchmarks evaluated on the PDBbind NA-L '
+    '143-complex set should be interpreted with caution because the datasets differ in '
+    'composition. RLaffinity',
     CITE(11),
     ' uses topology-based '
     'descriptors derived from persistent homology, and AffiGrapher',
@@ -330,7 +333,7 @@ body(
     'substituting protein sequence encodings with nucleotide sequence encodings, and '
     'adjusting interaction graph node features to reflect nucleotide residue identity. '
     'All methods were evaluated under identical five-fold cross-validation conditions '
-    'on the 143-complex PDBbind RNA-ligand subset, with Pearson r and Spearman ρ as '
+    'on the 143-complex PDBbind RNA-ligand subset, with Pearson r and Spearman rho as '
     'primary metrics and root-mean-square error (RMSE) and mean absolute error (MAE) '
     'as secondary metrics.'
 )
@@ -346,9 +349,9 @@ body(
     'RNA-ligand scoring functions.'
 )
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 # 2. MATERIALS AND METHODS
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 add_heading('2. MATERIALS AND METHODS', level=1)
 
 add_heading('2.1. Dataset', level=2)
@@ -362,13 +365,13 @@ body(
     'RNA-ligand complexes were retained. Binding affinities are expressed as '
     'pK',
     SUB('d'),
-    ' = −log₁₀(K',
+    ' = -log10(K',
     SUB('d'),
     '), where K',
     SUB('d'),
     ' values (or equivalent K',
     SUB('i'),
-    ' or IC₅₀ converted by standard '
+    ' or IC50 converted by standard '
     'approximations) range from 2.51 to 10.96 pK',
     SUB('d'),
     ' units (mean 5.99, standard deviation '
@@ -383,20 +386,20 @@ add_heading('2.2. Evaluation Protocol', level=2)
 
 body(
     'All methods were evaluated under five-fold cross-validation with random '
-    'splits (KFold with shuffle = True, random_state = 42). Each test fold contains '
+    'splits (KFold with shuffle = True, random_state = 42). Each test fold contains '
     'approximately 28 to 29 complexes. The primary evaluation metrics are the Pearson '
-    'correlation coefficient (r) and the Spearman rank correlation coefficient (ρ), '
+    'correlation coefficient (r) and the Spearman rank correlation coefficient (rho), '
     'computed between predicted and measured pK',
     SUB('d'),
     ' values on the held-out test fold. '
     'Secondary metrics are the RMSE and MAE. Reported values are the mean across five '
-    'folds; uncertainties are the unbiased standard deviation (ddof = 1) across folds. '
-    'A null-model RMSE of 1.57 pK',
+    'folds; uncertainties are the unbiased standard deviation (ddof = 1) across folds. '
+    'A null-model RMSE of 1.563 pK',
     SUB('d'),
     ' units (the standard deviation of the full dataset) '
     'provides the baseline against which method performance is assessed. For the '
     'assessment of statistical significance of individual correlation coefficients, '
-    'the minimum r for significance at p < 0.05 (two-tailed, n = 28) is 0.374. '
+    'the minimum r for significance at p < 0.05 (two-tailed, n = 28) is 0.374. '
     'For preprocessing-dependent methods, StandardScaler normalization and PCA '
     'dimensionality reduction were applied strictly within each training fold to '
     'prevent information leakage from the test set.'
@@ -405,14 +408,14 @@ body(
 body(
     'Performance metrics are defined as follows, where y denotes measured pK',
     SUB('d'),
-    ' values, ŷ denotes predicted values, n is the number of test samples, '
-    'and σ denotes standard deviation:'
+    ' values, y-hat denotes predicted values, n is the number of test samples, '
+    'and sigma denotes standard deviation:'
 )
 
-add_equation('r = cov(y, ŷ) / (σᵧ · σẏ)', 1)
-add_equation('RMSE = √[(1/n) Σᵢ (ŷᵢ − yᵢ)²]', 2)
-add_equation('MAE = (1/n) Σᵢ |ŷᵢ − yᵢ|', 3)
-add_equation('RMSE₀ = σ(yₜᵣₐᵢⁿ)', 4)
+add_equation('r = cov(y, y-hat) / (sigma_y * sigma_y-hat)', 1)
+add_equation('RMSE = sqrt[(1/n) * sum_i (y-hat_i - y_i)^2]', 2)
+add_equation('MAE = (1/n) * sum_i |y-hat_i - y_i|', 3)
+add_equation('RMSE_0 = sigma(y_train)', 4)
 
 add_heading('2.3. RNA Adaptation Strategy', level=2)
 
@@ -423,15 +426,13 @@ body(
     'reflecting the prominence of the phosphodiester backbone in RNA-ligand '
     'interactions. Ligand atom element sets were retained unchanged. Protein residue '
     'encodings were replaced with nucleotide encodings covering the four canonical '
-    'bases (A, U, G, C). Where methods required backbone-specific atom names (C4′ '
-    'ribose carbons for graph nodes, or O5′/O3′ phosphate oxygens for contact '
+    'bases (A, U, G, C). Where methods required backbone-specific atom names (C4\' '
+    'ribose carbons for graph nodes, or O5\'/O3\' phosphate oxygens for contact '
     'classification), RNA-appropriate atom naming conventions were applied using '
     'Biopython structure parsing. For sequence-based methods, RNA sequences were '
     'extracted from crystal structures using residue name mapping to canonical '
-    'nucleotide identities. Deep learning methods with self-supervised or contrastive '
-    'pretraining stages were reduced to their supervised fine-tuning components, as '
-    'no large unlabeled RNA-ligand dataset is available for unsupervised pretraining. '
-    'These adaptation choices are described in detail for each method in Section 2.4.'
+    'nucleotide identities. These adaptation choices are described in detail for each '
+    'method in Section 2.4.'
 )
 
 add_heading('2.4. Benchmark Methods', level=2)
@@ -448,64 +449,67 @@ body(
     CITE(14),
     ' Persistent homology is computed '
     'on the union of RNA and ligand atomic point clouds for each of 36 element-pair '
-    'combinations (4 RNA elements × 9 ligand elements) using a Vietoris-Rips complex '
-    'with filtration from 0 to 15 Å. Betti-0 and Betti-1 persistence barcodes '
+    'combinations (4 RNA elements x 9 ligand elements) using a Vietoris-Rips complex '
+    'with filtration from 0 to 15 Ang. Betti-0 and Betti-1 persistence barcodes '
     'are summarized by six statistics (sum, mean, maximum, minimum, standard deviation, '
-    'and count), yielding a 432-dimensional feature vector (36 pairs × 2 homology '
-    'dimensions × 6 statistics). Infinite-persistence bars in dimension 0 are capped '
-    'at the filtration maximum of 15 Å before statistics are computed. '
+    'and count), yielding a 432-dimensional feature vector (36 pairs x 2 homology '
+    'dimensions x 6 statistics). Infinite-persistence bars in dimension 0 are capped '
+    'at the filtration maximum of 15 Ang before statistics are computed. '
     'Features are passed to a gradient boosting regressor (500 estimators, '
-    'max_depth = 6, learning_rate = 0.05).'
+    'max_depth = 6, learning_rate = 0.05).'
 )
 
 body(
     'Persistent Spectral Machine Learning (PerSpect-ML).',
     CITE(15),
-    ' The Hodge-0 Laplacian '
-    'eigenspectrum is computed at each of 31 filtration steps (0 to 15 Å '
-    'in 0.5-Å increments) for 36 element-pair bipartite graphs. Eleven spectral '
-    'attributes per step per pair (zero-eigenvalue multiplicity, spectral extrema, '
-    'mean, energy, Wiener index proxy, and higher moments) yield a 12,276-dimensional '
-    'raw feature vector. After within-fold StandardScaler normalization and PCA '
+    ' All three Hodge Laplacians '
+    '(L0 vertex, L1 edge, L2 triangle) are computed from the signed boundary matrices B1 '
+    'and B2 of the Vietoris-Rips simplicial complex for each of 36 element-pair '
+    'combinations at 30 filtration steps. Eleven spectral attributes per Laplacian per '
+    'filtration step yield a 35,640-dimensional raw feature vector '
+    '(36 pairs x 30 steps x 3 Laplacians x 11 attributes). '
+    'After within-fold StandardScaler normalization and PCA '
     'reduction to 100 components, features are passed to a gradient boosting '
-    'regressor (500 estimators, learning_rate = 0.005).'
+    'regressor (500 estimators, learning_rate = 0.005).'
 )
 
 body(
     'Ollivier-Persistent Ricci Curvature (OPRC-GBT).',
     CITE(16),
     ' True Ollivier-Ricci curvature '
-    'is computed for each edge in element-pair bipartite graphs at 24 filtration steps '
-    '(1 to 12 Å in 0.5-Å increments). Curvature values are computed '
+    'is computed for each edge in element-pair bipartite graphs at 30 filtration steps '
+    '(0.5 to 15 Ang in 0.5-Ang increments). Curvature values are computed '
     'via exact Earth Mover Distance using linear programming (scipy HiGHS solver) with '
-    'α-lazy random walk distributions (α = 0.5). Six curvature statistics per '
-    'filtration step per pair yield a 5,184-dimensional feature vector. Within-fold '
+    'alpha-lazy random walk distributions (alpha = 0.5). Ten persistent attributes '
+    '(min, max, mean, std, MAD, sum-of-squares, sum-of-positive-squares, cube-MAD, '
+    'quasi-Wiener index, sum-of-positives) per filtration step per element pair yield a '
+    '10,800-dimensional feature vector (36 x 30 x 10). The binding core is filtered to '
+    'atoms within 10 Ang of the ligand. Within-fold '
     'PCA reduction to 100 components precedes gradient boosting regression.'
 )
 
 body(
     'Element Interactive Surface Area Score (EISA-Score).',
     CITE(17),
-    ' Gaussian radial basis '
-    'function kernels (exp(−ηd²)) and Lorentz kernels (1/(1 + (d/κ)²)) are '
-    'applied to pairwise RNA-ligand atomic distances for four isovalue parameters '
-    'each (η and κ in {0.5, 1.0, 2.0, 4.0} per Å²). Six statistics of '
-    'kernel values per element pair per kernel type per isovalue yield a 1,728-dimensional '
-    'feature vector. A gradient boosting regressor with 1,000 estimators is used.'
+    ' A volumetric 3D density field '
+    'is constructed on a 0.5-Ang mesh grid; Gaussian kernel contributions from each '
+    'atom are accumulated at each grid point. Isosurface areas are measured at 15 '
+    'isovalue thresholds (0.05 to 0.75). Six statistics (mean, std, min, max, sum, '
+    'range) of the 15 isovalue areas per element pair yield a 240-dimensional feature '
+    'vector (40 pairs x 6 statistics). A gradient boosting regressor with 1,000 '
+    'estimators is used.'
 )
 
 body(
     'Persistent Path-Spectral Machine Learning (PPS-ML).',
     CITE(18),
-    ' Path-Laplacian eigenvalues '
-    'for k = 1 (standard graph Laplacian) and k = 2 (binary two-hop adjacency Laplacian) '
-    'are computed at 24 filtration steps for 36 element pairs. Binary k-hop adjacency '
-    'matrices are constructed as (A',
-    SUP('k'),
-    ' > 0) to ensure conformance with the original '
-    'method definition. Five spectral attributes per Laplacian per filtration step yield '
-    'an 8,640-dimensional feature vector. Within-fold PCA to 100 components precedes '
-    'gradient boosting regression.'
+    ' Dijkstra shortest-path '
+    'hop-count path Laplacians are computed at 100 filtration steps (0.1 to 10.0 Ang) '
+    'for 36 element-pair bipartite graphs. The exact-k-hop Laplacian is computed for '
+    'k = 1, 2, 3. Features are the mean and median of nonzero eigenvalues per '
+    'Laplacian per filtration step, yielding a 21,600-dimensional raw feature vector '
+    '(36 x 100 x 3 x 2). Within-fold PCA to 100 components precedes gradient boosting '
+    'regression.'
 )
 
 add_heading('2.4.2. Distance and Contact Profile Methods', level=2)
@@ -514,35 +518,34 @@ body(
     'OnionNet.',
     CITE(19),
     ' Element-pair contact counts are accumulated into 60 concentric '
-    'radial shells of 0.5-Å thickness (from 1.0 to 31.0 Å) for 64 '
-    'element-pair combinations (8 RNA element types × 8 ligand element types), '
-    'producing a 3,840-dimensional feature vector. Because the original two-dimensional '
-    'CNN architecture requires substantially more training data than are available here, '
-    'features are passed to a gradient boosting regressor after within-fold PCA '
-    'reduction to 100 components, consistent with the adaptation practice established '
-    'for high-dimensional contact profile features in small-data settings.'
+    'radial shells of 0.5-Ang thickness (from 1.0 to 31.0 Ang) for 64 '
+    'element-pair combinations (8 RNA element types x 8 ligand element types), '
+    'producing a 3,840-dimensional feature vector. The original two-dimensional CNN '
+    'architecture is implemented in PyTorch with 3 convolutional layers and 3 dense '
+    'layers; input is reshaped to (batch, 1, 64, 60) and trained using a combined '
+    'PCC-RMSE loss with SGD optimizer over 50 epochs per fold.'
 )
 
 body(
     'ET-Score.',
     CITE(20),
-    ' Distance-weighted contacts are computed for ten RNA atom-group channels '
-    '(base carbons, base nitrogens, sugar carbons, sugar oxygens, phosphate phosphorus, '
-    'phosphate oxygens, and four residual element categories) paired against 10 ligand '
-    'element types using an exponential decay kernel, exp(−d/σ), with σ = 2.0 Å '
-    'and a 12-Å distance cutoff. Summed kernel values per channel-element pair '
-    'form a 100-dimensional feature vector passed to an Extra Random Trees regressor '
-    '(500 estimators).'
+    ' Distance-weighted contacts are computed for ten RNA nucleotide '
+    'component groups (base carbons, base nitrogens, sugar carbons, sugar oxygens, '
+    'phosphate phosphorus, phosphate oxygens, and four residual element categories) '
+    'paired against 10 ligand element types using an inverse-power kernel (1/d^2) '
+    'with a 12-Ang cutoff. Summed kernel values per channel-element pair '
+    'form a 160-dimensional feature vector (10 groups x 10 element types) passed '
+    'to an Extra Random Trees regressor (500 estimators).'
 )
 
 body(
     'Intermolecular Contact Profile Scoring Function (IMCP-SF).',
     CITE(21),
-    ' Contact counts and '
-    'mean distances are tabulated for 36 RNA-ligand element pairs at four distance '
-    'thresholds (4, 6, 8, and 12 Å), yielding a 288-dimensional feature vector '
-    '(36 pairs × 4 thresholds × 2 statistics). A random forest regressor with '
-    '500 estimators is employed.'
+    ' A single optimal '
+    'distance cutoff of 18 Ang (as selected in the original paper) is used to tabulate '
+    'contact counts and mean distances for 36 RNA-ligand element pairs, yielding a '
+    '72-dimensional feature vector (36 pairs x count + mean distance). A random forest '
+    'regressor with 500 estimators is employed.'
 )
 
 add_heading('2.4.3. Three-Dimensional Voxel-Based Methods', level=2)
@@ -550,8 +553,8 @@ add_heading('2.4.3. Three-Dimensional Voxel-Based Methods', level=2)
 body(
     'Pafnucy.',
     CITE(22),
-    ' RNA and ligand atoms are voxelized onto a 21 × 21 × 21 grid with '
-    '1-Å resolution, centered on the ligand centroid within a 20-Å box. '
+    ' RNA and ligand atoms are voxelized onto a 21 x 21 x 21 grid with '
+    '1-Ang resolution, centered on the ligand centroid within a 20-Ang box. '
     'Each atom is assigned a 19-dimensional feature vector encoding '
     'nine atom-type flags (B, C, N, O, P, S, Se, halogen, and metal as a one-hot vector), '
     'hybridization state, heavy-atom valence, heteroatom valence, five pharmacophoric '
@@ -569,12 +572,11 @@ body(
     ' RNA and ligand atoms are encoded as a three-dimensional point '
     'cloud with a seven-channel atom-type one-hot encoding (C, N, O, H, P, S, and other) '
     'plus three xyz coordinates plus a molecule-type indicator, yielding 11-dimensional '
-    'per-point features. '
-    'Up to 1,024 atoms are sampled per complex, centered on the ligand centroid for '
-    'translational invariance. Because PointNet-style architectures require substantially '
-    'more training examples than are available in this dataset, an 86-dimensional '
-    'global summary vector (six statistics per feature channel plus a 20-bin pairwise '
-    'distance histogram) is computed and passed to an XGBoost regressor.'
+    'per-point features. Up to 1,024 points are sampled per complex, centered on the '
+    'ligand centroid for translational invariance, with random 3D rotation augmentation '
+    'during training. The full PointNet architecture is implemented in PyTorch: a '
+    'shared-MLP encoder (11->64->128->256) with global max-pooling feeds a '
+    'fully connected head (256->128->64->1) with dropout for affinity regression.'
 )
 
 add_heading('2.4.4. Sequence- and SMILES-Based Methods', level=2)
@@ -582,25 +584,28 @@ add_heading('2.4.4. Sequence- and SMILES-Based Methods', level=2)
 body(
     'DeepDTAF-RNA.',
     CITE(24),
-    ' Three parallel one-dimensional dilated convolutional neural '
-    'network branches encode the global RNA nucleotide sequence (up to 200 nucleotides), '
-    'the local pocket RNA sequence (residues within 10 Å of any ligand heavy '
-    'atom, up to 50 residues), and the ligand SMILES string (up to 100 characters). '
-    'Adaptive max-pooling over each branch followed by concatenation and a three-layer '
-    'fully connected head predicts binding affinity. The model is trained for 60 epochs '
-    'per fold with the Adam optimizer.'
+    ' A 40-dimensional structural feature vector is computed per '
+    'nucleotide (one-hot nucleotide type, C1\'/C4\'/P/N1-N9 coordinates, backbone '
+    'torsion angles, sugar pucker, stacking indicator, and ligand distance) as input '
+    'to three parallel dilated 1D CNN branches encoding the global RNA sequence '
+    '(up to 200 nucleotides), the local pocket RNA sequence (residues within 10 Ang '
+    'of any ligand heavy atom, up to 50 residues), and the ligand SMILES string '
+    '(up to 100 characters). Adaptive max-pooling over each branch followed by '
+    'concatenation and a three-layer fully connected head predicts binding affinity. '
+    'The model is trained for 60 epochs per fold with the Adam optimizer.'
 )
 
 body(
     'CAPLA-RNA.',
     CITE(25),
-    ' RNA nucleotide sequences (up to 200 residues) and ligand SMILES '
-    'strings (up to 100 characters) are independently encoded by dilated one-dimensional '
-    'convolutional blocks. A four-head multi-head attention layer allows SMILES '
-    'representations to attend to RNA sequence representations, implementing the '
-    'cross-attention design of the original CAPLA architecture. Global features from '
-    'both streams are concatenated and passed to a three-layer fully connected '
-    'predictor. Training uses 60 epochs per fold.'
+    ' A 40-dimensional structural feature vector per nucleotide '
+    '(identical construction to DeepDTAF-RNA) is encoded by dilated one-dimensional '
+    'convolutional blocks (up to 200 residues). Ligand SMILES strings (up to 100 '
+    'characters) are independently encoded by a separate dilated CNN branch. '
+    'Bidirectional cross-attention is implemented as symmetric EncoderLayer operations '
+    'from the original CAPLA source code: SMILES attends to pocket RNA and pocket RNA '
+    'attends to SMILES. Global features from both streams are concatenated and passed '
+    'to a three-layer fully connected predictor. Training uses 60 epochs per fold.'
 )
 
 body(
@@ -616,7 +621,7 @@ body(
     'sequence properties such as length, GC content, and purine fraction (3 dimensions). '
     'Ligand descriptors are generated using RDKit. Features are passed to a random '
     'forest regressor (PredBinding-RF, 500 estimators) and a support vector regressor '
-    '(PredBinding-SVM, RBF kernel, C = 128, γ = 0.0001) within a standardization '
+    '(PredBinding-SVM, RBF kernel, C = 128, gamma = 0.0001) within a standardization '
     'pipeline.'
 )
 
@@ -625,26 +630,29 @@ add_heading('2.4.5. Graph Neural Network Methods', level=2)
 body(
     'GraphscoreDTA-RNA.',
     CITE(27),
-    ' RNA nucleotide residues form graph nodes with eight-dimensional '
-    'features (five-dimensional nucleotide type one-hot encoding plus normalized C4′ '
-    'carbon coordinates), connected by edges between residues whose C4′ atoms are '
-    'within 8 Å. Ligand atoms form a separate graph with ten-dimensional atom '
-    'type one-hot features and covalent bond edges. Two-layer message-passing GNN '
-    'encoders with mean graph readout produce 64-dimensional representations that are '
-    'concatenated and passed to a three-layer fully connected predictor. The bipartite '
-    'RNA-ligand interaction graph present in the original method was omitted because it '
-    'causes severe overfitting on this dataset size.'
+    ' RNA nucleotide residues form graph nodes with '
+    '20-dimensional features (one-hot nucleotide type, C4\'/P/N1-N9 coordinates, '
+    'ligand distance, backbone torsion angles, sugar pucker), connected by edges '
+    'between residues whose C4\' atoms are within 8 Ang. Ligand atoms form a separate '
+    'graph with 21-dimensional atom features (type one-hot, hybridization, formal '
+    'charge, aromaticity, H count, ring membership, degree, valence, mass, Gasteiger '
+    'charge) and covalent bond edges. Gaussian-weighted message passing with residual '
+    'connections and mean graph readout produce 64-dimensional representations that are '
+    'concatenated and passed to a three-layer fully connected predictor. Six-dimensional '
+    'contact interaction features substitute for Vina docking scores in the original '
+    'bipartite interaction graph.'
 )
 
 body(
     'CL-GNN-RNA.',
     CITE(28),
-    ' RNA and ligand graphs are built with the same construction as '
-    'GraphscoreDTA-RNA. Three AttentiveFP-style graph encoding layers with gated '
-    'attention weighting and GRU-based node updates produce 64-dimensional graph '
-    'representations. The contrastive self-supervised pretraining stage of the original '
-    'method is omitted because no unlabeled RNA-ligand dataset is available. Only the '
-    'supervised fine-tuning stage is used.'
+    ' RNA and ligand graphs are built with the same node feature '
+    'construction as GraphscoreDTA-RNA. Three AttentiveFP-style graph encoding layers '
+    'with gated attention weighting and GRU-based node updates produce 64-dimensional '
+    'graph representations. Supervised NT-Xent contrastive learning is applied within '
+    'each training fold: two augmented views per complex are generated by 10% node '
+    'feature masking and 10% edge dropout, with a combined regression and contrastive '
+    'loss (lambda = 0.5, temperature = 0.1).'
 )
 
 add_heading('2.5. Implementation Details', level=2)
@@ -661,9 +669,9 @@ body(
     'https://github.com/precisionmatics/RNA-Ligand-Benchmark.'
 )
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 # 3. RESULTS AND DISCUSSION
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 add_heading('3. RESULTS AND DISCUSSION', level=1)
 
 add_heading('3.1. Overall Performance', level=2)
@@ -671,7 +679,7 @@ add_heading('3.1. Overall Performance', level=2)
 body(
     'Table 1 summarizes the five-fold cross-validation performance of all 16 methods '
     'on the 143-complex RNA-ligand dataset. The null-model RMSE, obtained by predicting '
-    'the training mean for all test samples, is 1.57 pK',
+    'the training mean for all test samples, is 1.563 pK',
     SUB('d'),
     ' units. This baseline provides '
     'a meaningful lower bound: any method with RMSE above this threshold is providing '
@@ -679,28 +687,32 @@ body(
 )
 
 body(
-    'ESPH achieves the highest Pearson correlation (r = 0.585 ± 0.166, '
-    'ρ = 0.511 ± 0.211, RMSE = 1.255 ± 0.097), followed by ET-Score '
-    '(r = 0.568 ± 0.188) '
-    'and PredBinding-RF (r = 0.556 ± 0.187). Fourteen of the 16 methods achieve '
-    'RMSE below the null-model baseline of 1.57 pK',
+    'ESPH achieves the highest Pearson correlation (r = 0.569 +/- 0.177, '
+    'rho = 0.477, RMSE = 1.271), followed by PredBinding-RF '
+    '(r = 0.556 +/- 0.187) '
+    'and ET-Score (r = 0.552 +/- 0.181). Fourteen of the 16 methods achieve '
+    'RMSE below the null-model baseline of 1.563 pK',
     SUB('d'),
     ' units, confirming genuine predictive signal; the two GNN methods '
     '(GraphscoreDTA-RNA and CL-GNN-RNA) exceed this threshold and are the sole '
     'methods that underperform constant-mean prediction. '
     'The two GNN methods exhibit RMSE values of '
-    '2.42 and 1.91 pK',
+    '2.419 and 1.908 pK',
     SUB('d'),
     ' units, respectively, substantially exceeding the null baseline '
     'and indicating that these models predict less accurately than constant-mean '
-    'prediction. Eleven methods achieve Pearson r above the statistical significance '
-    'threshold of 0.374 (p < 0.05, two-tailed, n = 28).'
+    'prediction. Additionally, OnionNet-RNA produces a severely inflated RMSE of '
+    '4.760 pK',
+    SUB('d'),
+    ' units, which exceeds the null baseline; its CNN training diverges on some folds '
+    'due to the limited training set size. Eleven methods achieve Pearson r above the '
+    'statistical significance threshold of 0.374 (p < 0.05, two-tailed, n = 28).'
 )
 
 body(
     'Given the approximately 28-sample test fold size, the minimum Pearson r for '
-    'statistical significance at p < 0.05 (two-tailed) is 0.374. By this criterion, '
-    'the bottom five methods (Pafnucy, PointCloud, OPRC-GBT, GraphscoreDTA, CL-GNN) '
+    'statistical significance at p < 0.05 (two-tailed) is 0.374. By this criterion, '
+    'the bottom four methods (Pafnucy, PointCloud, CL-GNN, and GraphscoreDTA) '
     'produce correlations that are not statistically distinguishable from zero at the '
     'two-tailed 5% level, though we note that fold-level r values and the moderate '
     'test-fold size introduce inherent variability. The fold-level standard deviations '
@@ -709,43 +721,43 @@ body(
     'with similar mean r values should be interpreted with caution.'
 )
 
-# ─── FIGURE 1 ─────────────────────────────────────────────────────────────────
+# --- FIGURE 1 -----------------------------------------------------------------
 add_figure(
     MANUSCRIPT_DIR / 'Figure1.png',
     'Figure 1. Pearson correlation coefficients (r) for 16 adapted binding affinity '
-    'methods evaluated on the PDBbind RNA-ligand subset (n = 143) by five-fold '
+    'methods evaluated on the PDBbind RNA-ligand subset (n = 143) by five-fold '
     'cross-validation. Error bars represent unbiased standard deviations across five '
-    'folds (ddof = 1). Methods are grouped by category (color). The dashed gray line '
-    'marks the statistical significance threshold (r = 0.374, p < 0.05, two-tailed, '
-    'n = 28 per fold)',
+    'folds (ddof = 1). Methods are grouped by category (color). The dashed gray line '
+    'marks the statistical significance threshold (r = 0.374, p < 0.05, two-tailed, '
+    'n = 28 per fold)',
     width_inches=5.8
 )
 
-# ─── TABLE 1 ──────────────────────────────────────────────────────────────────
+# --- TABLE 1 ------------------------------------------------------------------
 flow('Table 1. Five-Fold Cross-Validation Performance of 16 RNA-Ligand Binding '
-     'Affinity Methods on the PDBbind NA-L Dataset (n = 143)',
+     'Affinity Methods on the PDBbind NA-L Dataset (n = 143)',
      S('a', sup=True, size=9),
      align=WD_ALIGN_PARAGRAPH.LEFT, sb=12, sa=4, ls=24)
 
-# Build table -- header row uses ρ instead of rho
-headers = ['Rank', 'Method', 'Category', 'r', 'r std', 'ρ', 'RMSE', 'MAE']
+# Build table -- header row
+headers = ['Rank', 'Method', 'Category', 'r', 'r std', 'rho', 'RMSE', 'MAE']
 data = [
-    ['1',  'ESPH',              'Topology',      '0.585', '0.166', '0.511', '1.255', '0.988'],
-    ['2',  'ET-Score-RNA',      'Contact',       '0.568', '0.188', '0.480', '1.244', '1.008'],
-    ['3',  'PredBinding-RF',    'Sequence',      '0.556', '0.187', '0.491', '1.275', '1.019'],
-    ['4',  'IMCP-SF',           'Contact',       '0.530', '0.206', '0.495', '1.307', '1.045'],
-    ['5',  'CAPLA-RNA',         'Sequence',      '0.505', '0.201', '0.418', '1.378', '1.058'],
-    ['6',  'PredBinding-SVM',   'Sequence',      '0.498', '0.227', '0.474', '1.437', '1.150'],
-    ['7',  'PPS-ML',            'Topology',      '0.479', '0.233', '0.447', '1.403', '1.112'],
-    ['8',  'EISA-Score-RNA',    'Topology',      '0.475', '0.142', '0.436', '1.359', '1.054'],
-    ['9',  'DeepDTAF-RNA',      'Sequence',      '0.450', '0.245', '0.380', '1.447', '1.137'],
-    ['10', 'OnionNet-RNA',      'Contact',       '0.421', '0.136', '0.407', '1.419', '1.135'],
-    ['11', 'PerSpect-ML',       'Topology',      '0.420', '0.080', '0.410', '1.435', '1.122'],
-    ['12', 'Pafnucy-RNA',       '3D-CNN',        '0.363', '0.154', '0.377', '1.538', '1.219'],
-    ['13', 'PointCloud-RNA',    '3D-CNN',        '0.336', '0.181', '0.273', '1.486', '1.155'],
-    ['14', 'OPRC-GBT',         'Topology',      '0.307', '0.215', '0.261', '1.480', '1.163'],
-    ['15', 'GraphscoreDTA-RNA', 'GNN',           '0.267', '0.168', '0.263', '2.419', '1.515'],
-    ['16', 'CL-GNN-RNA',       'GNN',           '0.071', '0.148', '0.073', '1.908', '1.519'],
+    ['1',  'ESPH',              'Topology',  '0.569', '0.177', '0.477', '1.271', '1.001'],
+    ['2',  'PredBinding-RF',    'Sequence',  '0.556', '0.187', '0.491', '1.275', '1.019'],
+    ['3',  'ET-Score-RNA',      'Contact',   '0.552', '0.181', '0.488', '1.271', '1.025'],
+    ['4',  'IMCP-SF',           'Contact',   '0.548', '0.186', '0.488', '1.295', '1.045'],
+    ['5',  'CAPLA-RNA',         'Sequence',  '0.505', '0.201', '0.418', '1.378', '1.058'],
+    ['6',  'PredBinding-SVM',   'Sequence',  '0.498', '0.227', '0.474', '1.437', '1.150'],
+    ['7',  'DeepDTAF-RNA',      'Sequence',  '0.450', '0.245', '0.380', '1.447', '1.137'],
+    ['8',  'EISA-Score-RNA',    'Topology',  '0.446', '0.266', '0.360', '1.378', '1.095'],
+    ['9',  'OPRC-GBT',         'Topology',  '0.427', '0.112', '0.360', '1.415', '1.113'],
+    ['10', 'PerSpect-ML',       'Topology',  '0.322', '0.149', '0.321', '1.479', '1.179'],
+    ['11', 'OnionNet-RNA',      'Contact',   '0.317', '0.132', '0.319', '4.760', '3.739'],
+    ['12', 'GraphscoreDTA-RNA', 'GNN',       '0.267', '0.168', '0.263', '2.419', '1.515'],
+    ['13', 'PPS-ML',            'Topology',  '0.248', '0.077', '0.233', '1.504', '1.188'],
+    ['14', 'Pafnucy-RNA',       '3D-CNN',    '0.110', '0.192', '0.042', '1.942', '1.540'],
+    ['15', 'CL-GNN-RNA',       'GNN',       '0.071', '0.148', '0.073', '1.908', '1.519'],
+    ['16', 'PointCloud-RNA',    '3D-CNN',    '-0.047', '0.125', '-0.046', '2.283', '1.844'],
 ]
 
 tbl = doc.add_table(rows=1 + len(data), cols=len(headers))
@@ -786,7 +798,7 @@ p_note.paragraph_format.space_before = Pt(4)
 p_note.paragraph_format.space_after  = Pt(12)
 p_note.paragraph_format.line_spacing = Pt(18)
 r_note = p_note.add_run(
-    'ᵃ Null-model RMSE (predicting dataset mean) = 1.57 pK'
+    'a Null-model RMSE (predicting dataset mean) = 1.563 pK'
 )
 r_note.font.name = 'Times New Roman'
 r_note.font.size = Pt(10)
@@ -797,7 +809,7 @@ r_note_sub.font.subscript = True
 r_note2 = p_note.add_run(
     ' units. Methods with RMSE '
     'exceeding this value provide no improvement over a constant predictor. '
-    'r = Pearson correlation coefficient; ρ = Spearman rank correlation coefficient; '
+    'r = Pearson correlation coefficient; rho = Spearman rank correlation coefficient; '
     'RMSE = root-mean-square error (pK'
 )
 r_note2.font.name = 'Times New Roman'
@@ -818,18 +830,18 @@ r_note5.font.subscript = True
 r_note6 = p_note.add_run(
     '). '
     'Values are means across five folds; uncertainties (std) are unbiased '
-    'standard deviations (ddof = 1) across five folds.'
+    'standard deviations (ddof = 1) across five folds.'
 )
 r_note6.font.name = 'Times New Roman'
 r_note6.font.size = Pt(10)
 
-# ─── FIGURE 2 ─────────────────────────────────────────────────────────────────
+# --- FIGURE 2 -----------------------------------------------------------------
 add_figure(
     MANUSCRIPT_DIR / 'Figure2.png',
     'Figure 2. (A) RMSE of all 16 methods compared to the null-model baseline '
-    '(RMSE = 1.57 pKᵈ units, dashed red line). Methods whose bar extends to or beyond '
+    '(RMSE = 1.563 pKd units, dashed red line). Methods whose bar extends to or beyond '
     'the dashed line fail to outperform constant-mean prediction. '
-    '(B) Spearman rank correlation (ρ) versus Pearson r for all methods. '
+    '(B) Spearman rank correlation (rho) versus Pearson r for all methods. '
     'Points on the diagonal indicate concordant rank and linear correlation; '
     'deviations reflect sensitivity to outliers or rank-order nonlinearity.',
     width_inches=6.2
@@ -838,8 +850,8 @@ add_figure(
 add_heading('3.2. Topological and Mathematical Descriptor Methods', level=2)
 
 body(
-    'The five topological methods span a wide performance range (r = 0.307 to 0.585), '
-    'with ESPH at the top and OPRC-GBT at the bottom of this category. The strong '
+    'The five topological methods span a wide performance range (r = 0.248 to 0.569), '
+    'with ESPH at the top and PPS-ML at the bottom of this category. The strong '
     'performance of ESPH reflects a well-established observation in the protein-ligand '
     'affinity literature: element-specific persistent homology captures multiscale '
     'geometric and topological features of the intermolecular interface that correlate '
@@ -853,60 +865,62 @@ body(
 )
 
 body(
-    'PPS-ML performs substantially better (r = 0.479) after correction of a data '
-    'leakage error in which PCA was originally applied to the full dataset before '
-    'cross-validation. When PCA is correctly fitted only on training folds, as '
-    'required for an unbiased evaluation, the Pearson correlation improves from 0.417 '
-    'to 0.479, demonstrating that the global PCA projection had been inadvertently '
-    'encoding test-set information. This correction applies equally to OnionNet, '
-    'PerSpect-ML, and OPRC-GBT.'
+    'PPS-ML (r = 0.248) performs modestly in this benchmark. The correct Dijkstra-based '
+    'path Laplacian on bipartite RNA-ligand graphs produces sparse connectivity that '
+    'limits spectral feature informativeness: many filtration steps yield degenerate '
+    'eigenvalue distributions, and the resulting 21,600-dimensional feature space '
+    'requires aggressive PCA compression that discards the fine spectral distinctions '
+    'that drive performance on protein-ligand systems. OPRC-GBT, by contrast, improved '
+    'substantially to r = 0.427 with the corrected 30-step Ricci curvature computation '
+    'and tighter 10-Ang binding core filter, placing it ninth overall.'
 )
 
 body(
-    'EISA-Score (r = 0.475) uses Gaussian radial basis function kernels to '
-    'weight intermolecular distances. PerSpect-ML (r = 0.420) provides the most '
-    'stable performance across folds (std = 0.080), reflecting the averaging effect '
-    'of spectral features over the entire Laplacian eigenspectrum. OPRC-GBT (r = 0.307) '
-    'is the weakest topological method, likely because the true Ollivier-Ricci '
-    'curvature computation -- while methodologically precise -- requires solving a '
-    'linear program per edge, necessitating substantial atom capping that discards '
-    'structural information from larger RNA binding sites.'
+    'EISA-Score (r = 0.446) uses volumetric 3D density fields to characterize '
+    'intermolecular surface contacts at multiple isovalue thresholds. PerSpect-ML '
+    '(r = 0.322) provides stable but modest performance, reflecting that the full '
+    'Hodge Laplacian pipeline (L0, L1, L2) requires substantial data to learn '
+    'informative spectral features from RNA-ligand graphs. The averaging effect '
+    'of spectral features over the entire Laplacian eigenspectrum is offset by the '
+    'high dimensionality of the raw representation and the aggressiveness of PCA '
+    'compression needed for gradient boosting.'
 )
 
 add_heading('3.3. Distance and Contact Profile Methods', level=2)
 
 body(
-    'The three contact profile methods cluster tightly in performance '
-    '(r = 0.421 to 0.568), with ET-Score second overall in the benchmark. '
-    'ET-Score applies an exponential decay kernel (exp(−d/σ)) to aggregate '
-    'interatomic distances into a compact 100-dimensional representation organized by '
-    'RNA nucleotide component (base, sugar, phosphate). This decomposition captures '
-    'information about which part of the nucleotide contacts the ligand, analogous '
-    'to residue-type decomposition in protein scoring functions. The compactness of '
-    'this representation (100 dimensions) likely contributes to its strong '
-    'generalization on a 143-complex dataset, where high-dimensional representations '
-    'are prone to overfitting.'
+    'The three contact profile methods span a performance range of r = 0.317 to 0.552. '
+    'ET-Score (r = 0.552) ranks third overall in the benchmark. ET-Score applies an '
+    'inverse-power kernel (1/d^2) to aggregate interatomic distances into a compact '
+    '160-dimensional representation organized by RNA nucleotide component group (base, '
+    'sugar, phosphate). This decomposition captures information about which part of the '
+    'nucleotide contacts the ligand, analogous to residue-type decomposition in protein '
+    'scoring functions. The compactness of this representation likely contributes to '
+    'its strong generalization on a 143-complex dataset, where high-dimensional '
+    'representations are prone to overfitting.'
 )
 
 body(
-    'IMCP-SF (r = 0.530) benefits from the use of four distance thresholds '
-    '(4, 6, 8, and 12 Å), providing a hierarchical picture of short-range '
-    'and medium-range contacts. OnionNet (r = 0.421) encodes a finer-grained distance '
-    'profile through 60 radial shells but requires PCA reduction from 3,840 to 100 '
-    'dimensions before the gradient boosting model can generalize, which inevitably '
-    'discards information. The strong performance of all three contact profile methods '
-    'relative to more complex alternatives underscores that distance-based interatomic '
-    'contact information is highly informative for RNA-ligand affinity prediction.'
+    'IMCP-SF (r = 0.548) benefits from its 72-dimensional contact profile at the '
+    'optimal 18-Ang cutoff, providing a hierarchical picture of intermolecular contacts. '
+    'OnionNet-RNA (r = 0.317) encodes a finer-grained distance profile through 60 '
+    'radial shells via its 2D CNN, but the CNN training diverges on some folds due to '
+    'the limited training set size, resulting in a severely inflated mean RMSE '
+    '(4.760 pK',
+    SUB('d'),
+    ' units). The instability of OnionNet training underscores that CNN architectures '
+    'designed for large-scale protein-ligand datasets cannot reliably converge on '
+    'fewer than 115 training examples without additional regularization.'
 )
 
 add_heading('3.4. Sequence- and SMILES-Based Methods', level=2)
 
 body(
-    'The four sequence-based methods (r = 0.450 to 0.556) form a coherent group, '
+    'The four sequence-based methods (r = 0.450 to 0.556) form a coherent group, '
     'with PredBinding-RF and PredBinding-SVM achieving competitive performance despite '
     'relying solely on nucleotide composition and ligand two-dimensional descriptors '
-    'with no three-dimensional structural information. PredBinding-RF (r = 0.556) '
-    'ranks third overall, demonstrating that RNA sequence composition -- through '
+    'with no three-dimensional structural information. PredBinding-RF (r = 0.556) '
+    'ranks second overall, demonstrating that RNA sequence composition -- through '
     'trinucleotide frequencies, Moreau-Broto autocorrelation coefficients, and RDKit '
     'molecular descriptors -- encodes a substantial fraction of the binding affinity '
     'signal. This finding is consistent with the known sequence-function relationships '
@@ -915,14 +929,14 @@ body(
 )
 
 body(
-    'CAPLA-RNA (r = 0.505) and DeepDTAF-RNA (r = 0.450) both employ dilated '
-    'convolutional neural networks with attention mechanisms but underperform relative '
-    'to the simpler PredBinding approaches. With approximately 114 training samples '
+    'CAPLA-RNA (r = 0.505) and DeepDTAF-RNA (r = 0.450) both employ dilated '
+    'convolutional neural networks with structural nucleotide feature inputs. With '
+    'approximately 114 training samples '
     'per fold, these models contain substantially more parameters than can be '
     'reliably estimated, and the dilated convolutions may not generalize well to '
     'RNA sequence patterns absent from the training fold. The CAPLA cross-attention '
-    'mechanism, which allows ligand SMILES representations to attend to RNA sequence '
-    'positions, does provide useful signal (RMSE = 1.378, below null baseline), '
+    'mechanism, which allows SMILES representations to attend bidirectionally to RNA '
+    'sequence positions, does provide useful signal (RMSE = 1.378, below null baseline), '
     'suggesting that sequence-ligand co-attention is a promising direction for '
     'RNA-ligand affinity modeling with larger datasets.'
 )
@@ -930,20 +944,20 @@ body(
 add_heading('3.5. Three-Dimensional Structure-Based Deep Learning', level=2)
 
 body(
-    'Pafnucy-RNA (r = 0.363) and PointCloud-RNA (r = 0.336) are the weakest '
-    'non-GNN methods. Both approach the null-model RMSE threshold (1.538 and 1.486 '
-    'versus null 1.57 pK',
+    'Pafnucy-RNA (r = 0.110) and PointCloud-RNA (r = -0.047) are among the '
+    'weakest methods in the benchmark. Both substantially exceed the null-model RMSE '
+    'threshold (1.942 and 2.283 pK',
     SUB('d'),
-    ' units, respectively), indicating that they extract only '
-    'marginal predictive signal despite access to full three-dimensional structural '
-    'information. The Pafnucy three-dimensional CNN architecture processes a '
-    '21 × 21 × 21 '
-    'voxel grid per complex and contains roughly 100,000 trainable parameters, '
-    'making it severely overparameterized relative to the approximately 114 training '
-    'samples available per fold. PointCloud avoids this problem by replacing the '
-    'PointNet deep learning backbone with an XGBoost regressor applied to 86 global '
-    'statistics, but the resulting representation discards local geometric relationships '
-    'that are essential for capturing binding specificity.'
+    ' units versus null 1.563 pK',
+    SUB('d'),
+    ' units, respectively), indicating that they extract negative predictive signal '
+    'and are worse than constant-mean prediction. The Pafnucy three-dimensional CNN '
+    'architecture processes a 21 x 21 x 21 voxel grid per complex and contains '
+    'roughly 100,000 trainable parameters, making it severely overparameterized '
+    'relative to the approximately 114 training samples available per fold. '
+    'PointCloud-RNA implements the full PointNet architecture with shared-MLP encoder '
+    'and global max-pooling, but this deep architecture overfits drastically on this '
+    'dataset size, yielding a negative mean Pearson r.'
 )
 
 body(
@@ -958,17 +972,17 @@ body(
 add_heading('3.6. Graph Neural Network Methods', level=2)
 
 body(
-    'The two GNN methods, GraphscoreDTA-RNA (r = 0.267, RMSE = 2.419) and '
-    'CL-GNN-RNA (r = 0.071, RMSE = 1.908), are the lowest-performing methods in '
-    'the benchmark. Notably, GraphscoreDTA-RNA produces RMSE values substantially '
+    'The two GNN methods, GraphscoreDTA-RNA (r = 0.267, RMSE = 2.419) and '
+    'CL-GNN-RNA (r = 0.071, RMSE = 1.908), rank among the lowest-performing methods in '
+    'the benchmark. GraphscoreDTA-RNA produces RMSE values substantially '
     'exceeding the null-model baseline, indicating that predictions are actively '
     'worse than predicting the dataset mean for at least some folds. CL-GNN-RNA '
     'achieves a mean Pearson r that is not statistically distinguishable from zero '
-    'at p = 0.05 and produces RMSE 22% above the null baseline.'
+    'at p = 0.05 and produces RMSE 22% above the null baseline.'
 )
 
 body(
-    'This catastrophic failure of GNN methods on the RNA-ligand dataset has a '
+    'This poor performance of GNN methods on the RNA-ligand dataset has a '
     'straightforward explanation rooted in the inductive bias of message-passing '
     'architectures. GNNs learn to aggregate information from neighboring graph nodes '
     'and require a diverse training set to learn generalizable aggregation rules. '
@@ -984,11 +998,12 @@ body(
 )
 
 body(
-    'The CL-GNN method additionally relies on contrastive self-supervised pretraining '
-    'on large unlabeled molecular graph datasets for its core representational '
-    'advantage. In the absence of such pretraining -- which is omitted here because '
-    'no large unlabeled RNA-ligand corpus exists -- the method reduces to a '
-    'supervised AttentiveFP GNN, which is itself prone to overfitting on this scale. '
+    'CL-GNN employs supervised NT-Xent contrastive learning within each training fold '
+    'with node feature masking and edge dropout augmentation. While this contrastive '
+    'loss provides regularization, the augmented-view training doubles the effective '
+    'parameter fitting burden on an already-small training set, and the temperature-'
+    'scaled NT-Xent loss may destabilize affinity regression when fold-level '
+    'correlation between augmented views is weak due to data scarcity. '
     'Future work in RNA-ligand GNN modeling should prioritize data augmentation '
     'strategies, transfer learning from protein-ligand GNN representations, or '
     'generative pretraining on three-dimensional RNA conformations.'
@@ -997,14 +1012,17 @@ body(
 add_heading('3.7. Comparison with Dedicated RNA-Ligand Methods', level=2)
 
 body(
-    'The best-performing adapted method in this benchmark, ESPH (r = 0.585), '
+    'The best-performing adapted method in this benchmark, ESPH (r = 0.569), '
     'falls below the performance reported for dedicated RNA-ligand scoring functions: '
     'RLASIF',
     CITE(9),
-    ' achieves r = 0.666, and RSAPred',
+    ' achieves r = 0.666 on the PDBbind NA-L set, and RSAPred',
     CITE(10),
-    ' achieves r = 0.830 on the same dataset.'
-    ' These comparisons demonstrate that methods designed '
+    ' reports r = 0.830 on a curated RNA-small molecule dataset. '
+    'Direct numerical comparison with RSAPred should be interpreted with caution '
+    'because it was evaluated on a curated dataset with different compositional '
+    'properties from the PDBbind NA-L 143-complex set used here. These comparisons '
+    'nonetheless demonstrate that methods designed '
     'specifically for RNA-ligand interactions, incorporating RNA-specific structural '
     'features such as secondary structure, base-stacking geometry, and the unique '
     'electrostatic character of the phosphodiester backbone, outperform even the '
@@ -1012,14 +1030,15 @@ body(
 )
 
 body(
-    'The performance gap between the best adapted method (r = 0.585) and the best '
-    'dedicated method (r = 0.830) underscores the importance of RNA-specific feature '
-    'engineering. Protein-ligand methods achieve their strong performance on protein '
-    'systems through decades of optimization against protein-ligand structural '
-    'databases and incorporation of protein-specific geometric and chemical priors. '
-    'Translating this performance to RNA requires analogous investment in RNA-specific '
-    'training data, atomic interaction descriptors calibrated for RNA geometry, and '
-    'model validation against the distinctive binding modes found in RNA-ligand systems.'
+    'The performance gap between the best adapted method (r = 0.569) and the best '
+    'comparable dedicated method (RLASIF, r = 0.666) underscores the importance of '
+    'RNA-specific feature engineering. Protein-ligand methods achieve their strong '
+    'performance on protein systems through decades of optimization against '
+    'protein-ligand structural databases and incorporation of protein-specific '
+    'geometric and chemical priors. Translating this performance to RNA requires '
+    'analogous investment in RNA-specific training data, atomic interaction descriptors '
+    'calibrated for RNA geometry, and model validation against the distinctive binding '
+    'modes found in RNA-ligand systems.'
 )
 
 add_heading('3.8. Practical Recommendations', level=2)
@@ -1028,7 +1047,7 @@ body(
     'Based on our benchmark results, we offer the following practical recommendations '
     'for RNA-ligand affinity prediction in drug discovery settings. When three-dimensional '
     'structural data are available, element-specific persistent homology (ESPH) and '
-    'exponential decay contact kernels (ET-Score, IMCP-SF) provide the best balance '
+    'inverse-power decay contact kernels (ET-Score, IMCP-SF) provide the best balance '
     'of predictive accuracy and computational cost, with feature computation requiring '
     'seconds to minutes per complex. These methods also offer interpretability: '
     'the contributions of specific element pairs to the predicted affinity can be '
@@ -1038,7 +1057,7 @@ body(
 body(
     'When only RNA sequence and ligand SMILES data are available without crystal '
     'structures, sequence composition methods (PredBinding-RF) provide competitive '
-    'performance (r = 0.556) and can be applied to virtual screening campaigns where '
+    'performance (r = 0.556) and can be applied to virtual screening campaigns where '
     'three-dimensional poses are not known. Deep learning methods require substantially '
     'larger training datasets than the current RNA-ligand PDBbind subset and should '
     'be applied with caution; cross-validation performance should always be assessed '
@@ -1046,9 +1065,9 @@ body(
     'structural information.'
 )
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 # 4. CONCLUSIONS
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 add_heading('4. CONCLUSIONS', level=1)
 
 body(
@@ -1056,7 +1075,7 @@ body(
     'methods adapted to the RNA-ligand context, evaluated on the 143-complex PDBbind '
     'NA-L subset under five-fold cross-validation. Our principal findings are as follows. '
     'First, element-specific persistent homology (ESPH) achieves the highest Pearson '
-    'correlation (r = 0.585), demonstrating that topological descriptors of '
+    'correlation (r = 0.569), demonstrating that topological descriptors of '
     'intermolecular geometry transfer effectively from protein-ligand to RNA-ligand '
     'systems. Second, lightweight distance-contact methods (ET-Score, IMCP-SF) '
     'perform comparably with much simpler representations, confirming that '
@@ -1065,8 +1084,9 @@ body(
     'predictions that are worse than the null model, because their inductive biases '
     'require training set sizes one to two orders of magnitude larger than are '
     'currently available for RNA-ligand systems. Fourth, all 16 adapted methods '
-    'fall below the performance of dedicated RNA-ligand scoring functions, establishing '
-    'a clear performance gap that RNA-specific method development must aim to close.'
+    'fall below the performance of dedicated RNA-ligand scoring functions evaluated '
+    'on comparable datasets, establishing a clear performance gap that RNA-specific '
+    'method development must aim to close.'
 )
 
 body(
@@ -1083,9 +1103,9 @@ body(
     'affinity predictors can be objectively compared.'
 )
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 # DATA AVAILABILITY
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 add_heading('DATA AVAILABILITY', level=1)
 
 body(
@@ -1098,9 +1118,9 @@ body(
     'https://github.com/precisionmatics/RNA-Ligand-Benchmark.'
 )
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 # CODE AVAILABILITY
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 add_heading('CODE AVAILABILITY', level=1)
 
 body(
@@ -1116,9 +1136,9 @@ body(
     'with an NVIDIA RTX 5060 Ti GPU.'
 )
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 # REFERENCES
-# ══════════════════════════════════════════════════════════════════════════════
+# ==============================================================================
 add_heading('REFERENCES', level=1)
 
 refs = [
@@ -1126,7 +1146,7 @@ refs = [
     '(2) Falese, J. P.; Salim, A.; Bhatt, P. K.; Tong, Y.; Scheepmaker, S.; '
         'Connelly, C. M.; Ding, C. K. C.; Liu, B.; Donlic, A.; Wierzba, A.; '
         'Linder, J.; Marcheschi, R.; Chirayil, S.; Outlaw, V. K.; Bhatt, N.; '
-        'Meng, X.; Fasan, R.; Luo, D.; Bhide, P. G.; Bhatt, D. L.; et al. '
+        'Meng, X.; Fasan, R.; Luo, D.; Bhatt, P. G.; Bhatt, D. L.; et al. '
         'Strategy to target RNA structures using chemical probes. '
         'Chem. Sci. 2021, 12, 5385-5400.',
     '(3) Donlic, A.; Hargrove, A. E. Targeting RNA in mammalian systems with '

@@ -1,33 +1,33 @@
 # RNA-Ligand Binding Affinity Benchmark
 
-Benchmark of 16 protein-ligand binding affinity methods adapted for RNA-ligand complexes.
+Benchmark of 16 protein-ligand binding affinity methods (15 scripts; PredBinding reports RF and SVM variants) adapted for RNA-ligand complexes.
 
 **Dataset:** PDBbind NA-L subset, 143 RNA-ligand complexes  
 **Evaluation:** 5-fold cross-validation, Pearson *r*, Spearman *ρ*, RMSE, MAE  
-**Best adapted method:** ESPH (*r* = 0.585)
+**Best adapted method:** ESPH (*r* = 0.569)
 
 ## Methods Benchmarked
 
 | # | Method | Category | Pearson *r* |
 |---|--------|----------|-------------|
-| 1 | ESPH | Topology/Math | 0.585 |
-| 2 | ET-Score-RNA | Contact/Distance | 0.568 |
-| 3 | PredBinding-RF | Sequence-Based | 0.556 |
-| 4 | IMCP-SF | Contact/Distance | 0.530 |
+| 1 | ESPH | Topology/Math | 0.569 |
+| 2 | PredBinding-RF | Sequence-Based | 0.556 |
+| 3 | ET-Score-RNA | Contact/Distance | 0.552 |
+| 4 | IMCP-SF | Contact/Distance | 0.548 |
 | 5 | CAPLA-RNA | Sequence-Based | 0.505 |
 | 6 | PredBinding-SVM | Sequence-Based | 0.498 |
-| 7 | PPS-ML | Topology/Math | 0.479 |
-| 8 | EISA-Score-RNA | Topology/Math | 0.475 |
-| 9 | DeepDTAF-RNA | Sequence-Based | 0.450 |
-| 10 | OnionNet-RNA | Contact/Distance | 0.421 |
-| 11 | PerSpect-ML | Topology/Math | 0.420 |
-| 12 | Pafnucy-RNA | 3D Structure-DL | 0.363 |
-| 13 | PointCloud-RNA | 3D Structure-DL | 0.336 |
-| 14 | OPRC-GBT | Topology/Math | 0.307 |
-| 15 | GraphscoreDTA-RNA | GNN | 0.267 |
-| 16 | CL-GNN-RNA | GNN | 0.071 |
+| 7 | DeepDTAF-RNA | Sequence-Based | 0.450 |
+| 8 | EISA-Score-RNA | Topology/Math | 0.446 |
+| 9 | OPRC-GBT | Topology/Math | 0.427 |
+| 10 | PerSpect-ML | Topology/Math | 0.322 |
+| 11 | OnionNet-RNA | Contact/Distance | 0.317 |
+| 12 | GraphscoreDTA-RNA | GNN | 0.267 |
+| 13 | PPS-ML | Topology/Math | 0.248 |
+| 14 | Pafnucy-RNA | 3D Structure-DL | 0.110 |
+| 15 | CL-GNN-RNA | GNN | 0.071 |
+| 16 | PointCloud-RNA | 3D Structure-DL | -0.047 |
 
-Null-model RMSE (predicting dataset mean) = 1.5685 pK_d units.
+Null-model RMSE (predicting dataset mean) = 1.563 pK_d units.
 
 ## Repository Structure
 
@@ -59,7 +59,12 @@ manuscript/               Manuscript build scripts (python-docx)
 - Standard deviations across folds use `ddof=1` (unbiased)
 - Deep learning methods use both `torch.manual_seed` and `torch.cuda.manual_seed_all` for reproducibility
 - ESPH infinite-persistence H0 bars are capped at 15 Å (filtration maximum) before statistics
-- EISA-Score uses Gaussian RBF kernel `exp(-ηd²)` as specified in the original paper
+- EISA-Score uses volumetric 3D density field with 0.5 Å mesh grid and isosurface area computation at 15 isovalue thresholds (240D)
+- ET-Score uses inverse-power kernel (1/d²), not exponential decay
+- IMCP-SF uses single optimal cutoff of 18 Å (72D), as reported in the original paper
+- PPS-ML uses Dijkstra shortest-path hop-count path Laplacian with 100 filtration steps (21,600D)
+- PerSpect-ML computes all three Hodge Laplacians (L0, L1, L2) from signed boundary matrices (35,640D)
+- OPRC-GBT uses 10 persistent attributes and 30 filtration steps with 10 Å binding-core filter (10,800D)
 
 ## Requirements
 
@@ -74,7 +79,3 @@ xgboost, lightgbm
 python-docx              # manuscript generation
 ```
 
-## Citation
-
-Stalin A. et al. Benchmarking Computational Binding Affinity Methods for RNA-Ligand Complexes:
-A Systematic Evaluation of Adapted Protein-Ligand Scoring Functions. *J. Chem. Inf. Model.* 2026, submitted.
